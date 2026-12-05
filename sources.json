@@ -1,0 +1,36 @@
+{
+  "srcNames": {
+    "Business Standard": "BizStandard",
+    "The Times of India": "TOI",
+    "Economic Times": "ET",
+    "Al Jazeera": "AlJazeera",
+    "European Commission": "EU Comm.",
+    "Hindustan Times": "HT",
+    "NDTV": "NDTV"
+  },
+  "categories": {
+    "tech": [
+      { "type": "rss", "url": "https://feeds.arstechnica.com/arstechnica/index" },
+      { "type": "rss", "url": "https://www.theverge.com/rss/index.xml" },
+      { "type": "rss", "url": "https://techcrunch.com/feed/" },
+      { "type": "rss", "url": "https://hnrss.org/frontpage" }
+    ],
+    "geo": [
+      { "type": "rss", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "match": "Iran|Israel|Gaza|Lebanon|Hezbollah|Ukraine|Russia|China|Taiwan|Syria|Yemen|sanction|tariff|\\boil\\b|OPEC|market|stocks|inflation|central bank|ceasefire|NATO|\\bwar\\b|military|missile" },
+      { "type": "rss", "url": "https://www.aljazeera.com/xml/rss/all.xml", "match": "Iran|Israel|Gaza|Ukraine|Russia|China|Taiwan|sanction|tariff|oil|market|stocks|inflation|central bank|war|ceasefire|NATO|OPEC" },
+      { "type": "rss", "url": "https://feeds.bbci.co.uk/news/business/rss.xml", "match": "Iran|Israel|Gaza|Ukraine|Russia|China|Taiwan|sanction|tariff|oil|market|stocks|inflation|central bank|war|ceasefire|NATO|OPEC" }
+    ],
+    "eu": [
+      { "type": "rss", "url": "https://www.eu-startups.com/feed/" },
+      { "type": "rss", "url": "https://sifted.eu/feed/" },
+      { "type": "rss", "url": "https://www.euractiv.com/feed/", "match": "tech|digital|\\bAI\\b|chip|semiconductor|cyber|data|startup|innovation|quantum|space|cloud|platform|DMA|DSA" },
+      { "type": "rss", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=50&dept=CONNECT", "match": "digital|AI\\b|artificial intelligence|chip|semiconductor|cyber|data|DMA|DSA|startup|innovation|quantum|space|cloud|tech|research|Horizon", "skip": "^Remarks by|^Speech|^Statement by" }
+    ],
+    "india": [
+      { "type": "rss", "url": "https://news.google.com/rss/search?q=H-1B+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en" },
+      { "type": "rss", "url": "https://news.google.com/rss/search?q=Indian+students+visa+when:7d&hl=en-IN&gl=IN&ceid=IN:en" },
+      { "type": "rss", "url": "https://news.google.com/rss/search?q=Indian+immigration+when:7d&hl=en-IN&gl=IN&ceid=IN:en" },
+      { "type": "rss", "url": "https://economictimes.indiatimes.com/nri/migrate/rssfeeds/79038827.cms" }
+    ]
+  }
+}

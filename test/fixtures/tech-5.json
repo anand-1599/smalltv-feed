@@ -1,0 +1,16 @@
+{
+  "articles": [
+    {
+      "title": "Cafés launch: Mars and beyond",
+      "url": "https://example.net/mars",
+      "domain": "example.net",
+      "seendate": "20261205T085800Z"
+    },
+    {
+      "title": "Tesla opens new battery lab",
+      "url": "https://www.reuters.com/demo",
+      "domain": "reuters.com",
+      "seendate": "20261205T081500Z"
+    }
+  ]
+}

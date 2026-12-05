@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Google News</title>
+  <item>
+    <title>New report tracks Indian migration patterns - Example Post</title>
+    <link>https://news.google.com/rss/articles/example3</link>
+    <pubDate>Sat, 05 Dec 2026 08:40:00 GMT</pubDate>
+    <description></description>
+    <source url="https://post.example.org">Example Post</source>
+  </item>
+</channel></rss>

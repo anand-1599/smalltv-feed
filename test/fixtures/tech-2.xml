@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<atom:feed xmlns:atom="http://www.w3.org/2005/Atom">
+  <atom:title>The Verge</atom:title>
+  <atom:entry>
+    <atom:title>Satellite makers shift to modular designs</atom:title>
+    <atom:link rel="self" href="https://feeds.example/this-entry" />
+    <atom:link rel='alternate' href='https://www.theverge.com/demo?q=a&amp;x=b' />
+    <atom:updated>2026-12-05T10:00:00+01:00</atom:updated>
+    <atom:summary type="html">&lt;p&gt;Makers test a new bus&amp;nbsp;design.&lt;/p&gt;</atom:summary>
+    <atom:content type="text">Full article body, excluded from the output.</atom:content>
+  </atom:entry>
+</atom:feed>

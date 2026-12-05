@@ -1,0 +1,48 @@
+name: Publish dashboard feed
+
+on:
+  # Scheduled runs can be delayed. GitHub disables them after 60 days of public repository inactivity.
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: feed-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Restore the previously published feed
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          mkdir -p public
+          status=$(curl --silent --show-error --location --max-time 15 --output previous-feed.json --write-out '%{http_code}' "${PAGES_URL%/}/feed.json")
+          case "$status" in
+            200) mv previous-feed.json public/feed.json ;;
+            404) ;; # first deployment
+            *) echo "Could not restore the previous feed (HTTP $status)" >&2; exit 1 ;;
+          esac
+      - run: node gen.mjs --out public/feed.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+      - uses: actions/deploy-pages@v5
+        id: deployment
