@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-  <title>Hacker News</title>
+  <title>Google News</title>
   <item>
-    <title>Maintainers release a tiny database engine</title>
-    <link>https://example.org/demo</link>
-    <pubDate>Sat, 05 Dec 2026 08:30:00 GMT</pubDate>
-    <description><![CDATA[<p>Article URL: https://example.org/demo</p><p>Comments URL: https://news.ycombinator.com/item?id=1</p>]]></description>
+    <title>Starship stacks for the next test flight - Space.com</title>
+    <link>https://news.google.com/rss/articles/Spacecom</link>
+    <pubDate>Sat, 05 Dec 2026 07:40:00 GMT</pubDate>
+    <description>&lt;a href='https://news.google.com/rss/articles/x'&gt;Starship stacks for the next test flight&lt;/a&gt;&lt;font&gt;Space.com&lt;/font&gt;</description>
+    <source url="https://example.com">Space.com</source>
   </item>
 </channel></rss>

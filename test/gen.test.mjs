@@ -146,7 +146,8 @@ test('offline CLI produces compact schema v1 with extractive summaries', async t
     src: 'Ars', t: `${day}T09:12:00Z`,
   });
   assert.equal(feed.news.tech.find(story => story.src === 'The Verge').s, 'Makers test a new bus design.');
-  assert.equal(feed.news.tech.find(story => story.src === 'Hacker News').s, '');
+  assert.deepEqual(feed.news.tech.find(story => story.src === 'Space.com'),
+    { h: 'Starship stacks for the next test flight', s: '', src: 'Space.com', t: `${day}T07:40:00Z` });
   assert.deepEqual(feed.news.india, [
     { h: 'Employers review H-1B filing dates', s: '', src: 'The Hindu', t: `${day}T08:55:00Z` },
     { h: 'Students check visa scheduling changes', s: '', src: 'International', t: `${day}T08:50:00Z` },
@@ -214,6 +215,22 @@ test('filters configured sources by title or description and applies title-only 
   assert.deepEqual(news.geo.map(({ h }) => h), [
     'Officials meet in LEBANON', 'Officials announce a meeting', 'INFLATION slows in October',
   ]);
+});
+
+test('caps a busy source with max and drops stock-tip publishers with skip', async t => {
+  const dir = await workspace(t);
+  const out = join(dir, 'feed.json');
+  const config = JSON.parse(await readFile(join(root, 'sources.json'), 'utf8'));
+  assert.ok(config.categories.tech.filter(source => source.max === 1 && source.skip).length >= 2);
+  await writeFile(join(dir, 'tech-4.xml'), rss([
+    ['Three stocks to buy now - The Motley Fool', ''],
+    ['Starship stacks for a test - Space.com', ''],
+    ['Tesla opens a new charging site - Electrek', ''],
+  ]));
+  const result = run(out, dir);
+  assert.equal(result.status, 0, result.stderr);
+  const { news } = JSON.parse(await readFile(out, 'utf8'));
+  assert.deepEqual(news.tech.map(({ h }) => h), ['Starship stacks for a test']);
 });
 
 test('leaves link-only and repeated summaries empty while keeping prose with links', async t => {
@@ -341,8 +358,10 @@ test('sets fetch headers and timeouts and paces GDELT attempts across categories
     `geo: ${geoQuery}: fetch failed (ENOTFOUND)`]);
   assert.ok(rssCalls.every(([, ms]) => ms === 8000));
   assert.deepEqual(rssCalls.map(([url]) => url).filter(url => url.startsWith('https://news.google.com/')),
-    ['H-1B+India', 'Indian+students+visa', 'Indian+immigration'].map(query =>
-      `https://news.google.com/rss/search?q=${query}+when:7d&hl=en-IN&gl=IN&ceid=IN:en`));
+    [...['SpaceX+OR+Starship+OR+Tesla+OR+Musk', 'Nvidia+OR+OpenAI+OR+Anthropic+OR+Apple+OR+Microsoft+OR+Google+AI'].map(query =>
+      `https://news.google.com/rss/search?q=${query}+when:2d&hl=en-US&gl=US&ceid=US:en`),
+     ...['H-1B+India', 'Indian+students+visa', 'Indian+immigration'].map(query =>
+      `https://news.google.com/rss/search?q=${query}+when:7d&hl=en-IN&gl=IN&ceid=IN:en`)]);
   for (const { arguments: [, { headers }] } of fetchMock.mock.calls) {
     assert.equal(headers['user-agent'], 'Mozilla/5.0 (compatible; smalltv-feed/0.1)');
   }

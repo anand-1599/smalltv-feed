@@ -267,7 +267,9 @@ async function loadSource(source, category, index, offline, srcNames) {
   }
   if (!isGdelt) {
     const { entries, publisher } = parseFeed(body);
-    return entries.map(entry => story(entry, url, publisher, false, match, skip, srcNames)).filter(Boolean);
+    const stories = entries.map(entry => story(entry, url, publisher, false, match, skip, srcNames)).filter(Boolean);
+    // `max` keeps one busy source (e.g. a Google News search) from crowding out the others.
+    return source.max ? stories.sort((a, b) => b.value.t.localeCompare(a.value.t)).slice(0, source.max) : stories;
   }
   const { articles } = JSON.parse(body);
   if (!Array.isArray(articles)) throw new Error('GDELT response has no articles array');

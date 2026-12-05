@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Google News</title>
+  <item>
+    <title>Nvidia unveils a new AI accelerator - Reuters</title>
+    <link>https://news.google.com/rss/articles/Reuters</link>
+    <pubDate>Sat, 05 Dec 2026 07:20:00 GMT</pubDate>
+    <description>&lt;a href='https://news.google.com/rss/articles/x'&gt;Nvidia unveils a new AI accelerator&lt;/a&gt;&lt;font&gt;Reuters&lt;/font&gt;</description>
+    <source url="https://example.com">Reuters</source>
+  </item>
+</channel></rss>

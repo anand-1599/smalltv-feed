@@ -6,7 +6,7 @@ Build an offline sample with `node gen.mjs --offline test/fixtures --out out.jso
 Use `--date YYYY-MM-DD` to pin the UTC date and generation timestamp to midnight.
 
 Add an RSS source with `type` and `url`, or a GDELT source with `type`, `query`, and `max`, to a category in `sources.json`.
-Use an optional `match` regex string to filter stories by title and description, ignoring case.
+Use an optional `match` regex string to filter stories by title and description, ignoring case. Optional `skip` drops matching titles (publisher suffix included), and `max` keeps only the newest N stories of a busy source.
 Offline fixture names follow source order, using `<category>-<1-based source position>.xml` for RSS/Atom or `.json` for GDELT.
 
 Each story has a headline (`h`), summary (`s`, empty when unavailable), source (`src`), and UTC timestamp (`t`).
