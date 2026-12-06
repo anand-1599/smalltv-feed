@@ -84,24 +84,27 @@ test('deduplicates rewritten headlines across outlets and keeps the newest versi
 
 test('caps the serialized byte size by dropping the oldest stories round-robin', () => {
   const makeStories = () => Array.from({ length: 5 }, (_, i) => ({
-    h: '"'.repeat(78), s: '\\'.repeat(110), src: '"'.repeat(14), t: `2026-12-05T0${5 - i}:00:00Z`,
+    h: '"'.repeat(78), s: '\\'.repeat(220), src: '"'.repeat(14), t: `2026-12-05T0${5 - i}:00:00Z`,
   }));
   const news = Object.fromEntries(['tech', 'geo', 'eu', 'india'].map(key => [key, makeStories()]));
   const feed = { v: 1, gen: `${day}T10:00:00Z`, news, quote: { q: 'a', who: 'b', series: 'Naruto', d: day } };
-  assert.ok(Buffer.byteLength(JSON.stringify(feed)) > 3600);
+  assert.ok(Buffer.byteLength(JSON.stringify(feed)) > 7600);
   const encoded = encodeFeed(feed);
-  assert.ok(Buffer.byteLength(encoded) <= 3600);
+  assert.ok(Buffer.byteLength(encoded) <= 7600);
   const reduced = JSON.parse(encoded).news;
-  assert.deepEqual(Object.values(reduced).map(stories => stories.length), [1, 2, 2, 2]);
+  assert.deepEqual(Object.values(reduced).map(stories => stories.length), [2, 3, 3, 3]);
   for (const category of Object.keys(news)) {
     assert.deepEqual(reduced[category], news[category].slice(0, reduced[category].length));
   }
   assert.equal(news.tech.length, 5);
 
-  const smaller = makeStories().map(story => ({ ...story, s: story.s.slice(0, 85) }));
+  const smaller = makeStories().map(story => ({ ...story, s: story.s.slice(0, 190) }));
   const uneven = { tech: smaller.slice(0, 2), geo: smaller, eu: smaller, india: smaller };
   const preserved = JSON.parse(encodeFeed({ ...feed, news: uneven })).news;
-  assert.deepEqual(Object.values(preserved), Array.from({ length: 4 }, () => smaller.slice(0, 2)));
+  const counts = Object.values(preserved).map(stories => stories.length);
+  assert.equal(counts[0], 2);
+  assert.ok(Math.min(...counts.slice(1)) >= 2 && Math.max(...counts.slice(1)) - Math.min(...counts.slice(1)) <= 1);
+  for (const stories of Object.values(preserved)) assert.deepEqual(stories, smaller.slice(0, stories.length));
 });
 
 test('chooses a deterministic UTC quote, alternates series and advances each pool', async () => {
@@ -124,7 +127,7 @@ test('offline CLI produces compact schema v1 with extractive summaries', async t
   assert.equal(result.stderr, '');
   const raw = await readFile(out, 'utf8');
   const feed = JSON.parse(raw);
-  assert.ok(Buffer.byteLength(raw) < 3600);
+  assert.ok(Buffer.byteLength(raw) < 7600);
   assert.match(raw, /^[\x20-\x7e]+$/);
   assert.deepEqual(Object.keys(feed), ['v', 'gen', 'news', 'quote']);
   assert.equal(feed.v, 1);
@@ -135,14 +138,14 @@ test('offline CLI produces compact schema v1 with extractive summaries', async t
     assert.ok(stories.length >= 2 && stories.length <= 5);
     for (const [i, story] of stories.entries()) {
       assert.deepEqual(Object.keys(story), ['h', 's', 'src', 't']);
-      assert.ok(story.h.length <= 78 && story.s.length <= 110 && story.src.length <= 14);
+      assert.ok(story.h.length <= 78 && story.s.length <= 220 && story.src.length <= 14);
       assert.doesNotMatch(story.src, /\.\.\./);
       assert.match(story.t, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
       assert.ok(i === 0 || stories[i - 1].t >= story.t);
     }
   }
   assert.deepEqual(feed.news.tech[0], {
-    h: "Cafe's launch - Mars & beyond...", s: 'The reusable craft is ready - at last.',
+    h: "Cafe's launch - Mars & beyond...", s: 'The reusable craft is ready - at last. Second sentence.',
     src: 'Ars', t: `${day}T09:12:00Z`,
   });
   assert.equal(feed.news.tech.find(story => story.src === 'The Verge').s, 'Makers test a new bus design.');
@@ -158,7 +161,7 @@ test('offline CLI produces compact schema v1 with extractive summaries', async t
   assert.ok(feed.news.eu.some(story => story.src === 'EU Comm.'));
   assert.ok(feed.news.geo.some(story => story.src === 'AlJazeera'));
   assert.doesNotMatch(raw, /Universities offer guidance on student visas/);
-  assert.doesNotMatch(raw, /Full article body|Second sentence|Cafes launch/);
+  assert.doesNotMatch(raw, /Full article body|Cafes launch/);
 });
 
 test('uses configured publisher labels and hard-cuts an overlong first word', async t => {

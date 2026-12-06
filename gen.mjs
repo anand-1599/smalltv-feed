@@ -3,7 +3,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const categories = ['tech', 'geo', 'eu', 'india'];
-const maxFeedBytes = 3600;
+const maxFeedBytes = 7600;
+const summaryMax = 220; // two short sentences, shown auto-scrolling on the device
 const adTitle = /promoted content|sponsored|advertorial|\[ad\]|club members/i;
 const gdelt = 'https://api.gdeltproject.org/api/v2/doc/doc';
 const gdeltDelay = () => new Promise(resolve => setTimeout(resolve, 6000));
@@ -176,8 +177,9 @@ function story(entry, url, publisher, isGdelt, match, skip, srcNames) {
   const headline = hasPublisher ? title.slice(0, suffix) : title;
   const name = shortSource((hasPublisher ? title.slice(suffix + 3) : '') ||
     publisherFor(isGdelt || google ? domain : feedHost) || source || publisher || domain, srcNames);
-  const first = google || /members only|subscribe|sign in|paywall|club members/i.test(description)
-    ? '' : sentences.segment(description)[Symbol.iterator]().next().value?.segment.trim();
+  const parts = google || /members only|subscribe|sign in|paywall|club members/i.test(description)
+    ? [] : [...sentences.segment(description)].slice(0, 2).map(part => part.segment.trim());
+  const first = parts[1] && parts[0].length + 1 + parts[1].length <= summaryMax ? `${parts[0]} ${parts[1]}` : parts[0];
   const key = titleKey(headline);
   const summary = first && titleKey(first) !== key && titleKey(description) !== key &&
       /[a-z0-9]/i.test(stripHtml(html.replace(/<a\b[^>]*>[^]*?<\/a\s*>/gi, ''))
@@ -185,7 +187,7 @@ function story(entry, url, publisher, isGdelt, match, skip, srcNames) {
       !(feedHost === 'hnrss.org' && /^Article URL:/i.test(first))
     ? first : '';
   return { key: headline, domain: feedHost === 'hnrss.org' ? name : publisherFor(domain) || domain,
-    value: { h: truncate(headline, 78), s: truncate(summary, 110), src: name, t: iso(date) } };
+    value: { h: truncate(headline, 78), s: truncate(summary, summaryMax), src: name, t: iso(date) } };
 }
 
 export function selectStories(stories) {
@@ -283,7 +285,7 @@ function previousStories(entries, srcNames) {
   if (!Array.isArray(entries)) return [];
   return entries.filter(entry => entry && ['h', 's', 'src', 't'].every(key => typeof entry[key] === 'string') &&
     !adTitle.test(ascii(entry.h)) && Number.isFinite(Date.parse(entry.t))).map(({ h, s, src, t }) => ({
-    h: truncate(ascii(h), 78), s: truncate(ascii(s), 110), src: shortSource(ascii(src), srcNames), t: iso(new Date(t)),
+    h: truncate(ascii(h), 78), s: truncate(ascii(s), summaryMax), src: shortSource(ascii(src), srcNames), t: iso(new Date(t)),
   })).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 5);
 }
 
