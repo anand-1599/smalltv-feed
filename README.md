@@ -16,7 +16,7 @@ The ESP8266 feed is capped at 3,600 bytes. The generator drops the oldest story 
 
 1. Create a public GitHub repository.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Push to the default branch. The workflow is scheduled every 30 minutes, and you can also run it manually from the Actions tab.
+3. Push to the default branch. The workflow is scheduled every 10 minutes (GitHub may delay scheduled runs), and you can also run it manually from the Actions tab.
 
 The feed will be at `https://<user>.github.io/<repo>/feed.json`.
 
