@@ -1,11 +1,30 @@
 {
   "symbols": [
-    { "s": "BTC-USD", "n": "BTC" },
-    { "s": "TSLA" },
-    { "s": "NVDA" },
-    { "s": "TSM" },
-    { "s": "AMD" },
-    { "s": "AAPL" },
-    { "s": "SPCX", "n": "SPACEX" }
+    {
+      "s": "BTC-USD",
+      "n": "BTC"
+    },
+    {
+      "s": "TSLA"
+    },
+    {
+      "s": "NVDA"
+    },
+    {
+      "s": "TSM"
+    },
+    {
+      "s": "AMD"
+    },
+    {
+      "s": "AAPL"
+    },
+    {
+      "s": "SPCX",
+      "n": "SPACEX"
+    },
+    {
+      "s": "ETH-USD"
+    }
   ]
 }
