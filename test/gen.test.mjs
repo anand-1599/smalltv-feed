@@ -88,9 +88,9 @@ test('caps the serialized byte size by dropping the oldest stories round-robin',
   }));
   const news = Object.fromEntries(['tech', 'geo', 'eu', 'india'].map(key => [key, makeStories()]));
   const feed = { v: 1, gen: `${day}T10:00:00Z`, news, quote: { q: 'a', who: 'b', series: 'Naruto', d: day } };
-  assert.ok(Buffer.byteLength(JSON.stringify(feed)) > 7600);
+  assert.ok(Buffer.byteLength(JSON.stringify(feed)) > 8000);
   const encoded = encodeFeed(feed);
-  assert.ok(Buffer.byteLength(encoded) <= 7600);
+  assert.ok(Buffer.byteLength(encoded) <= 8000);
   const reduced = JSON.parse(encoded).news;
   assert.deepEqual(Object.values(reduced).map(stories => stories.length), [2, 3, 3, 3]);
   for (const category of Object.keys(news)) {
@@ -127,7 +127,7 @@ test('offline CLI produces compact schema v1 with extractive summaries', async t
   assert.equal(result.stderr, '');
   const raw = await readFile(out, 'utf8');
   const feed = JSON.parse(raw);
-  assert.ok(Buffer.byteLength(raw) < 7600);
+  assert.ok(Buffer.byteLength(raw) < 8000);
   assert.match(raw, /^[\x20-\x7e]+$/);
   assert.deepEqual(Object.keys(feed), ['v', 'gen', 'news', 'quote']);
   assert.equal(feed.v, 1);
@@ -304,6 +304,8 @@ test('sets fetch headers and timeouts and paces GDELT attempts across categories
   config.categories.geo.push({ type: 'gdelt', query: geoQuery, max: 10 });
   await Promise.all([
     copyFile(join(root, 'gen.mjs'), join(dir, 'gen.mjs')),
+    copyFile(join(root, 'markets.mjs'), join(dir, 'markets.mjs')),
+    writeFile(join(dir, 'markets.json'), '{"symbols":[]}'),
     copyFile(join(root, 'quotes.json'), join(dir, 'quotes.json')),
     writeFile(join(dir, 'sources.json'), JSON.stringify(config)),
   ]);

@@ -1,9 +1,10 @@
+import { loadMarkets } from './markets.mjs';
 import { open, readFile, rename, unlink } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const categories = ['tech', 'geo', 'eu', 'india'];
-const maxFeedBytes = 7600;
+const maxFeedBytes = 8000; // the device accepts 8192
 const summaryMax = 220; // two short sentences, shown auto-scrolling on the device
 const adTitle = /promoted content|sponsored|advertorial|\[ad\]|club members/i;
 const gdelt = 'https://api.gdeltproject.org/api/v2/doc/doc';
@@ -336,7 +337,21 @@ export async function main(args) {
   }
   const news = Object.fromEntries(categories.map((category, index) => [category, results[index].length
     ? results[index] : previousStories(previous?.v === 1 ? previous.news?.[category] : undefined, srcNames)]));
-  const json = encodeFeed({ v: 1, gen: iso(date), news, quote: quoteFor(quotes, date) });
+  // Market snapshot. Offline runs read markets.json from the fixtures folder instead of Yahoo.
+  let mk = [];
+  try {
+    const symbols = JSON.parse(await readFile(new URL('markets.json', import.meta.url), 'utf8')).symbols ?? [];
+    if (options.offline) {
+      mk = JSON.parse(await readFile(join(options.offline, 'markets.json'), 'utf8').catch(() => '[]'));
+    } else {
+      if (!previous) previous = await readFile(options.out, 'utf8').then(JSON.parse, () => undefined);
+      const get = async url => (await fetchBody(url, 15000));
+      mk = await loadMarkets(symbols, get, Array.isArray(previous?.mk) ? previous.mk : []);
+    }
+  } catch (error) {
+    console.error(`markets: ${error.message}`);
+  }
+  const json = encodeFeed({ v: 1, gen: iso(date), news, ...(mk.length ? { mk } : {}), quote: quoteFor(quotes, date) });
   const temp = join(dirname(options.out), `.${basename(options.out)}.${crypto.randomUUID()}.tmp`);
   const file = await open(temp, 'wx');
   try {
