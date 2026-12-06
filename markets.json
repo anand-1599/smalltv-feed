@@ -1,11 +1,11 @@
 {
   "symbols": [
     { "s": "BTC-USD", "n": "BTC" },
-    { "s": "ETH-USD", "n": "ETH" },
     { "s": "TSLA" },
     { "s": "NVDA" },
     { "s": "TSM" },
     { "s": "AMD" },
-    { "s": "AAPL" }
+    { "s": "AAPL" },
+    { "s": "SPCX", "n": "SPACEX" }
   ]
 }
