@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+  # Editing the watchlist (or the generator) republishes at once.
+  push:
+    branches: [main]
+    paths: ['markets.json', 'gen.mjs', 'markets.mjs']
 
 permissions:
   contents: read
