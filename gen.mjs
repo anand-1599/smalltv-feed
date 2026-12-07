@@ -351,7 +351,7 @@ export async function main(args) {
   } catch (error) {
     console.error(`markets: ${error.message}`);
   }
-  const json = encodeFeed({ v: 1, gen: iso(date), news, ...(mk.length ? { mk } : {}), quote: quoteFor(quotes, date) });
+  const json = encodeFeed({ v: 1, gen: iso(date), news, ...(mk.length ? { mk } : {}), quote: quoteFor(quotes, date), qn: quoteFor(quotes, new Date(date.getTime() + 86_400_000)) });  // qn: tomorrow's quote, so the device can roll over at UTC midnight even when the schedule runs late
   const temp = join(dirname(options.out), `.${basename(options.out)}.${crypto.randomUUID()}.tmp`);
   const file = await open(temp, 'wx');
   try {

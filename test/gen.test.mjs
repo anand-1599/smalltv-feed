@@ -129,10 +129,11 @@ test('offline CLI produces compact schema v1 with extractive summaries', async t
   const feed = JSON.parse(raw);
   assert.ok(Buffer.byteLength(raw) < 8000);
   assert.match(raw, /^[\x20-\x7e]+$/);
-  assert.deepEqual(Object.keys(feed), ['v', 'gen', 'news', 'quote']);
+  assert.deepEqual(Object.keys(feed), ['v', 'gen', 'news', 'quote', 'qn']);
   assert.equal(feed.v, 1);
   assert.equal(feed.gen, `${day}T00:00:00Z`);
   assert.equal(feed.quote.d, day);
+  assert.equal(feed.qn.d, new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10));
   assert.deepEqual(Object.keys(feed.news), ['tech', 'geo', 'eu', 'india']);
   for (const stories of Object.values(feed.news)) {
     assert.ok(stories.length >= 2 && stories.length <= 5);
